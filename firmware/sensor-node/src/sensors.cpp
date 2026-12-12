@@ -39,6 +39,10 @@ SensorData sensors_read()
     // READ MQ-2
     // =========================
     data.mq2Value = analogRead(MQ2_PIN);
+        // =========================
+    // READ MQ-7
+    // =========================
+    data.coValue = analogRead(MQ7_PIN);
 
     // =========================
     // READ FLAME SENSOR

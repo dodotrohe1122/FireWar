@@ -56,6 +56,9 @@ struct NodeData
     int smoke_adc = 0;
     bool smoke_adc_valid = false;
 
+    int co_adc = 0;
+    bool co_adc_valid = false;
+
     bool flame = false;
 
     float ror = 0.0f;
@@ -193,6 +196,25 @@ static bool parseNodeJson(const char *line, NodeData &node)
         Serial.println("[UART2] smoke_adc out of range");
         return false;
     }
+    
+
+    // CO ADC là trường cần có và phải là số nguyên.
+    JsonVariant co = sensors["co"];
+    if (co.isNull() || !co.is<int>())
+    {
+        Serial.println("[UART2] Missing or invalid sensors.co");
+        return false;
+    }
+
+    node.co_adc = co.as<int>();
+    node.co_adc_valid =
+        node.co_adc >= 0 && node.co_adc <= 4095;
+
+    if (!node.co_adc_valid)
+    {
+        Serial.println("[UART2] co_adc out of range");
+        return false;
+    }
 
     // Flame phải là boolean.
     if (!sensors["flame"].is<bool>())
@@ -275,6 +297,8 @@ static void publishNodeData(NodeData &node)
     }
 
     sensors["smoke_adc"] = node.smoke_adc;
+
+    sensors["co"] = node.co_adc;
 
     sensors["flame"] = node.flame;
 

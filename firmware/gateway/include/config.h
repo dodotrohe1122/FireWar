@@ -2,11 +2,11 @@
 #define CONFIG_H
 
 // ================= WIFI CONFIG ================= // Thay bằng tên Wi-Fi và mật khẩu thật của bạn 
-#define WIFI_SSID "Nguyen Van Nam" 
-#define WIFI_PASSWORD "Tailadaicabadaobohuc123"
+#define WIFI_SSID "BL" 
+#define WIFI_PASSWORD "thinhtoaniot"
 
 // ================= MQTT CONFIG ================= // IPv4 của máy tính đang chạy Mosquitto 
-#define MQTT_BROKER_IP "192.168.1.7" 
+#define MQTT_BROKER_IP "192.168.8.116" 
 #define MQTT_BROKER_PORT 1883
 
 #define MQTT_CLIENT_ID "ESP32_GATEWAY_01"

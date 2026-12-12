@@ -15,6 +15,7 @@ struct AnalyticsData
     bool smokeDetected;
     bool flameDetected;
     bool tempDetected;
+    bool coDetected;
     bool fire;
     bool warning;
     

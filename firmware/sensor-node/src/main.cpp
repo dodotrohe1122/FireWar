@@ -115,6 +115,7 @@ void loop()
     sensors["temp"] = sensorData.tempValue;
     sensors["smoke_adc"] = sensorData.mq2Value;
     sensors["flame"] = sensorData.flameDetected;
+    sensors["co"] = sensorData.coValue;
 
     // =========================
     // 8. ANALYTICS

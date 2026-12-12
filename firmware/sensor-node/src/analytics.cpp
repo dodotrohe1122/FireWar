@@ -25,11 +25,12 @@ AnalyticsData analyze_data(const SensorData &sensorData, bool isTimeout)
 
     // 1. Kiểm tra trạng thái Mất kết nối / Lỗi phần cứng (FAULT_OFFLINE)
     // Bao gồm: Timeout, lỗi đọc cảm biến DS18B20 (-127.0f), hoặc dữ liệu không hợp lệ
-    if (isTimeout || !sensorData.tempValue || sensorData.tempValue <= -127.0f || !sensorData.mq2Value)
+    if (isTimeout || !sensorData.tempValue || sensorData.tempValue <= -127.0f || !sensorData.mq2Value || !sensorData.coValue)
     {
         result.smokeDetected = false;
         result.flameDetected = sensorData.flameDetected;
         result.tempDetected = false;
+        result.coDetected = false;
         result.fire = false;
         result.status = NodeStatus::FAULT_OFFLINE;
         return result;
@@ -39,7 +40,6 @@ AnalyticsData analyze_data(const SensorData &sensorData, bool isTimeout)
     result.smokeDetected = (sensorData.mq2Value >= MQ2_THRESHOLD);
     result.flameDetected = sensorData.flameDetected;
     result.tempDetected = (sensorData.tempValue >= TEMP_WARNING_THRESHOLD);
-
     // 3. Kiểm tra điều kiện Báo động khẩn (ALARM)
     // - Có lửa trực tiếp (Flame sensor)
     // - Hoặc nhiệt độ/khói vượt ngưỡng giới hạn tuyệt đối (Nhiệt độ > 65°C, Khói ADC > 850)

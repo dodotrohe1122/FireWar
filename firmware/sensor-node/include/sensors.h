@@ -8,6 +8,7 @@
 struct SensorData
 {
     int mq2Value;
+    int coValue;
     int flameValue;
     float tempValue;
     bool flameDetected;

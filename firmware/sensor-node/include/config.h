@@ -12,6 +12,7 @@
 // =========================
 
 #define MQ2_PIN     34
+#define MQ7_PIN     35
 #define FLAME_PIN   27
 #define TEMP_PIN    4
 
@@ -25,7 +26,7 @@
 // SENSOR THRESHOLD
 // =========================
 
-#define MQ2_THRESHOLD 1100  
+#define MQ2_THRESHOLD 1800 
 
 // =========================
 // BUZZER CONFIGURATION

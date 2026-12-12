@@ -27,7 +27,7 @@ export function getMqttClient() {
   }
 
   const brokerUrl =
-    process.env.MQTT_BROKER_URL ?? "mqtt://192.168.1.7:1883";
+    process.env.MQTT_BROKER_URL ?? "mqtt://192.168.1.12:1883";
 
   const client = mqtt.connect(brokerUrl, {
     clientId: `FIRE_NEXTJS_${process.pid}`,
