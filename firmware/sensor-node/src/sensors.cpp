@@ -17,7 +17,7 @@ static DallasTemperature ds18b20(&oneWire);
 void sensors_init()
 {
     // MQ-2 ADC
-    analogReadResolution(12);
+    analogReadResolution(10);
 
     // Flame Sensor
     pinMode(FLAME_PIN, INPUT);

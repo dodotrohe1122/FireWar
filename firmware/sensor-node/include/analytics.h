@@ -5,8 +5,9 @@
 
 enum class NodeStatus {
     NORMAL,         
-    WARNING,        
-    FIRE,          
+    FALSE_ALARM,    // Trạng thái AI nhận diện nhiễu (nước hoa, cồn, khí nóng không khói)
+    WARNING,        // Cảnh báo cháy âm ỉ sớm (PRE_FIRE)
+    FIRE,           // Cháy bùng phát (FIRE)
     FAULT_OFFLINE  
 };
 
@@ -18,14 +19,14 @@ struct AnalyticsData
     bool coDetected;
     bool fire;
     bool warning;
+    int aiLabel;    // Lưu nhãn gốc do Random Forest dự đoán (0, 1, 2, 3)
     
-    // Sử dụng enum class thay cho chuỗi ký tự thô để tiết kiệm RAM và tối ưu so sánh
     NodeStatus status;
     
-    // Hàm phụ trợ chuyển đổi enum sang chuỗi API/JSON khi cần gửi đi
     const char* getStatusString() const {
         switch (status) {
             case NodeStatus::NORMAL:         return "NORMAL";
+            case NodeStatus::FALSE_ALARM:    return "FALSE_ALARM";
             case NodeStatus::WARNING:        return "WARNING";
             case NodeStatus::FIRE:          return "FIRE";
             case NodeStatus::FAULT_OFFLINE:  return "FAULT_OFFLINE";

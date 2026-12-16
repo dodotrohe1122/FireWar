@@ -5,12 +5,15 @@
 #include "sensors.h"
 #include "analytics.h"
 #include "rs485_comm.h"
-#include "RoR.cpp"
+#include "RoR_Temp.cpp"
+#include "RoR_MQ2.cpp"
+
 
 // =========================
 // SETUP
 // =========================
 RateOfRiseDetector rorDetector;
+MQ2RateOfRiseDetector mq2RoR;
 
 void setup()
 {
@@ -56,12 +59,22 @@ void loop()
     // =========================
     // 2. RATE OF RISE (RoR) CALCULATION
     // =========================
-    float rorRate = 0.0f;
+    float rorRate_temp = 0.0f;
+    float rorRate_MQ2 = 0.0f;
     float smoothT = 0.0f;
+    float smoothMQ2 = 0.0f;
 
     // Phải tính toán RoR TRƯỚC để cập nhật giá trị rorRate vào sensorData
-    rorDetector.update(sensorData.tempValue, rorRate, smoothT);
-    sensorData.rorRate = rorRate;
+    rorDetector.update(sensorData.tempValue, rorRate_temp, smoothT);
+    sensorData.rorRate_temp = rorRate_temp;
+
+    mq2RoR.update(
+        sensorData.mq2Value,
+        rorRate_MQ2,
+        smoothMQ2);
+
+    sensorData.rorRate_MQ2 = rorRate_MQ2;
+
 
     // =========================
     // 3. ANALYZE DATA (4 TRẠNG THÁI)
@@ -121,7 +134,8 @@ void loop()
     // 8. ANALYTICS
     // =========================
     JsonObject analyticsObject = doc["analytics"].to<JsonObject>();
-    analyticsObject["ror"] = rorRate;
+    analyticsObject["ror_temp"] = rorRate_temp;
+    analyticsObject["ror_MQ2"] = rorRate_MQ2;
     analyticsObject["fri"] = nullptr;
 
     // =========================

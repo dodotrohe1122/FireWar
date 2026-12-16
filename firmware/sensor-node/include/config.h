@@ -48,7 +48,7 @@
 // ==========================================
 // CẤU HÌNH THÔNG SỐ THUẬT TOÁN RoR
 // ==========================================
-#define SAMPLE_INTERVAL_MS   1000    // Lấy mẫu mỗi 1 giây (1000ms)
+#define SAMPLE_INTERVAL_MS   1000UL   // Lấy mẫu mỗi 1 giây (1000ms)
 #define WINDOW_SIZE          15      // Cửa sổ trượt 15 giây (15 mẫu)
 
 #define ROR_THRESHOLD_WARN   5.0     // Ngưỡng cảnh báo nhẹ: 5.0 °C/phút
@@ -56,5 +56,17 @@
 #define FIXED_TEMP_FIRE      65.0    // Ngưỡng nhiệt tuyệt đối (Fixed): 65 °C
 
 #define SERIAL_BAUDRATE 115200
+
+// ============================================================
+// MQ-2 RATE OF RISE CONFIGURATION
+// ============================================================
+
+#define MQ2_ROR_WINDOW_SIZE          15
+#define MQ2_ROR_SAMPLE_INTERVAL_MS   1000UL
+#define MQ2_ROR_EMA_ALPHA            0.25f
+
+// 0: ADC/AO tăng khi tín hiệu khí tăng
+// 1: Rs hoặc Rs/R0 giảm khi tín hiệu khí tăng
+#define MQ2_ROR_INVERT_SIGNAL        0
 
 #endif
