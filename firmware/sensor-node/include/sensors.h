@@ -14,6 +14,7 @@ struct SensorData
     bool flameDetected;
     float rorRate_temp;
     float rorRate_MQ2;
+    float rorRate_MQ7;
 };
 
 // =========================

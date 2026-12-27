@@ -5,9 +5,9 @@
 
 enum class NodeStatus {
     NORMAL,         
-    FALSE_ALARM,    // Trạng thái AI nhận diện nhiễu (nước hoa, cồn, khí nóng không khói)
-    WARNING,        // Cảnh báo cháy âm ỉ sớm (PRE_FIRE)
-    FIRE,           // Cháy bùng phát (FIRE)
+    FALSE_ALARM,    
+    WARNING,        
+    FIRE,           
     FAULT_OFFLINE  
 };
 
@@ -40,4 +40,4 @@ struct AnalyticsData
 // =========================
 AnalyticsData analyze_data(const SensorData& sensorData, bool isTimeout = false);
 
-#endif // ANALYTICS_H
+#endif 

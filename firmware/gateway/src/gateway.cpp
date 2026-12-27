@@ -117,7 +117,7 @@ static void processNodeData(NodeData &node)
     {
         strlcpy(node.status, "WARNING", sizeof(node.status));
     }
-    else if (strcmp(node.status, "NORMAL") == 0)
+    else if (strcmp(node.status, "NORMAL") == 0 || strcmp(node.status, "FALSE_ALARM") == 0 )
     {
         node.relay = false;
         node.buzzer = false;

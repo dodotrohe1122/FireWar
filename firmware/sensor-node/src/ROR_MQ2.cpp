@@ -33,34 +33,24 @@
 // Positive RoR means the gas-responsive signal is increasing.
 // ============================================================
 
-
 // ============================================================
 // 1. CONFIGURATION
 // ============================================================
 
 // Window size
-#ifndef MQ2_ROR_WINDOW_SIZE
-
-    #ifdef WINDOW_SIZE
-        #define MQ2_ROR_WINDOW_SIZE WINDOW_SIZE
-    #else
-        #define MQ2_ROR_WINDOW_SIZE 15
-    #endif
-
+#ifndef MQ7_ROR_WINDOW_SIZE
+#define MQ7_ROR_WINDOW_SIZE 6
 #endif
-
 
 // Sampling interval: 1 second by default
 #ifndef MQ2_ROR_SAMPLE_INTERVAL_MS
-    #define MQ2_ROR_SAMPLE_INTERVAL_MS 1000UL
+#define MQ2_ROR_SAMPLE_INTERVAL_MS 1000UL
 #endif
-
 
 // EMA smoothing factor
 #ifndef MQ2_ROR_EMA_ALPHA
-    #define MQ2_ROR_EMA_ALPHA 0.25f
+#define MQ2_ROR_EMA_ALPHA 0.20f
 #endif
-
 
 // Signal direction:
 //
@@ -74,31 +64,28 @@
 // reported filtered input signal.
 
 #ifndef MQ2_ROR_INVERT_SIGNAL
-    #define MQ2_ROR_INVERT_SIGNAL 0
+#define MQ2_ROR_INVERT_SIGNAL 0
 #endif
-
 
 // ============================================================
 // 2. COMPILE-TIME VALIDATION
 // ============================================================
 
 #if MQ2_ROR_WINDOW_SIZE < 3
-    #error "MQ2_ROR_WINDOW_SIZE must be >= 3"
+#error "MQ2_ROR_WINDOW_SIZE must be >= 3"
 #endif
 
 #if MQ2_ROR_SAMPLE_INTERVAL_MS == 0
-    #error "MQ2_ROR_SAMPLE_INTERVAL_MS must be > 0"
+#error "MQ2_ROR_SAMPLE_INTERVAL_MS must be > 0"
 #endif
 
 #if MQ2_ROR_INVERT_SIGNAL != 0 && MQ2_ROR_INVERT_SIGNAL != 1
-    #error "MQ2_ROR_INVERT_SIGNAL must be 0 or 1"
+#error "MQ2_ROR_INVERT_SIGNAL must be 0 or 1"
 #endif
-
 
 class MQ2RateOfRiseDetector
 {
 private:
-
     // ========================================================
     // 3. RING BUFFER
     // ========================================================
@@ -110,7 +97,6 @@ private:
     uint16_t headIndex;
     uint16_t sampleCount;
 
-
     // ========================================================
     // 4. SAMPLING CONTROL
     // ========================================================
@@ -118,7 +104,6 @@ private:
     uint32_t lastSampleTime;
 
     bool hasSampled;
-
 
     // ========================================================
     // 5. EMA FILTER
@@ -130,13 +115,11 @@ private:
 
     bool isFirstSample;
 
-
     // ========================================================
     // 6. OUTPUT
     // ========================================================
 
     float lastRatePerMin;
-
 
     // ========================================================
     // 7. INPUT VALIDATION
@@ -149,29 +132,28 @@ private:
             return false;
         }
 
-        // Optional lower limit
-        #ifdef MQ2_ROR_MIN_VALID_SIGNAL
+// Optional lower limit
+#ifdef MQ2_ROR_MIN_VALID_SIGNAL
 
-            if (value < (float)MQ2_ROR_MIN_VALID_SIGNAL)
-            {
-                return false;
-            }
+        if (value < (float)MQ2_ROR_MIN_VALID_SIGNAL)
+        {
+            return false;
+        }
 
-        #endif
+#endif
 
-        // Optional upper limit
-        #ifdef MQ2_ROR_MAX_VALID_SIGNAL
+// Optional upper limit
+#ifdef MQ2_ROR_MAX_VALID_SIGNAL
 
-            if (value > (float)MQ2_ROR_MAX_VALID_SIGNAL)
-            {
-                return false;
-            }
+        if (value > (float)MQ2_ROR_MAX_VALID_SIGNAL)
+        {
+            return false;
+        }
 
-        #endif
+#endif
 
         return true;
     }
-
 
     // ========================================================
     // 8. EMA LOW-PASS FILTER
@@ -197,7 +179,6 @@ private:
         return filteredSignal;
     }
 
-
     // ========================================================
     // 9. LINEAR REGRESSION
     //
@@ -218,7 +199,6 @@ private:
             return false;
         }
 
-
         // ----------------------------------------------------
         // STEP 1: Find oldest sample
         // ----------------------------------------------------
@@ -227,10 +207,8 @@ private:
 
         uint32_t oldestTime = timeBuffer[oldestIndex];
 
-
         float sumX = 0.0f;
         float sumY = 0.0f;
-
 
         // ----------------------------------------------------
         // STEP 2: Calculate mean X and mean Y
@@ -253,12 +231,10 @@ private:
             sumY += y;
         }
 
-
         float n = (float)MQ2_ROR_WINDOW_SIZE;
 
         float meanX = sumX / n;
         float meanY = sumY / n;
-
 
         // ----------------------------------------------------
         // STEP 3: Calculate Sxx and Sxy
@@ -266,7 +242,6 @@ private:
 
         float Sxx = 0.0f;
         float Sxy = 0.0f;
-
 
         for (uint16_t i = 0; i < MQ2_ROR_WINDOW_SIZE; i++)
         {
@@ -287,7 +262,6 @@ private:
             Sxy += dx * dy;
         }
 
-
         // ----------------------------------------------------
         // STEP 4: Prevent division by zero
         // ----------------------------------------------------
@@ -297,13 +271,11 @@ private:
             return false;
         }
 
-
         // ----------------------------------------------------
         // STEP 5: Calculate slope
         // ----------------------------------------------------
 
         float slopePerSecond = Sxy / Sxx;
-
 
         // ----------------------------------------------------
         // STEP 6: Convert to rate per minute
@@ -311,20 +283,18 @@ private:
 
         float ratePerMin = slopePerSecond * 60.0f;
 
-
         // ----------------------------------------------------
         // STEP 7: Correct signal direction
         // ----------------------------------------------------
 
-        #if MQ2_ROR_INVERT_SIGNAL == 1
+#if MQ2_ROR_INVERT_SIGNAL == 1
 
-            // For Rs / R0:
-            // Gas response increases when resistance decreases.
+        // For Rs / R0:
+        // Gas response increases when resistance decreases.
 
-            ratePerMin = -ratePerMin;
+        ratePerMin = -ratePerMin;
 
-        #endif
-
+#endif
 
         // ----------------------------------------------------
         // STEP 8: Validate calculation
@@ -340,23 +310,20 @@ private:
         return true;
     }
 
-
 public:
-
     // ========================================================
     // 10. CONSTRUCTOR
     // ========================================================
 
     MQ2RateOfRiseDetector()
-        :
-        headIndex(0),
-        sampleCount(0),
-        lastSampleTime(0),
-        hasSampled(false),
-        filteredSignal(0.0f),
-        alpha(MQ2_ROR_EMA_ALPHA),
-        isFirstSample(true),
-        lastRatePerMin(0.0f)
+        : headIndex(0),
+          sampleCount(0),
+          lastSampleTime(0),
+          hasSampled(false),
+          filteredSignal(0.0f),
+          alpha(MQ2_ROR_EMA_ALPHA),
+          isFirstSample(true),
+          lastRatePerMin(0.0f)
     {
         // Validate EMA coefficient
 
@@ -365,10 +332,9 @@ public:
             alpha <= 0.0f ||
             alpha > 1.0f)
         {
-            alpha = 0.25f;
+            alpha = 0.20f;
         }
     }
-
 
     // ========================================================
     // 11. MAIN UPDATE
@@ -390,8 +356,7 @@ public:
     bool update(
         float rawSignal,
         float &outRatePerMin,
-        float &outSmoothSignal
-    )
+        float &outSmoothSignal)
     {
         // Preserve last valid result
 
@@ -399,7 +364,6 @@ public:
 
         outSmoothSignal =
             isFirstSample ? 0.0f : filteredSignal;
-
 
         // ----------------------------------------------------
         // STEP 1: Validate input
@@ -410,28 +374,17 @@ public:
             return false;
         }
 
-
         // ----------------------------------------------------
         // STEP 2: Non-blocking sampling control
         // ----------------------------------------------------
 
         uint32_t currentMillis = millis();
 
-        if (hasSampled)
-        {
-            uint32_t elapsed =
-                (uint32_t)(currentMillis - lastSampleTime);
-
-            if (elapsed < MQ2_ROR_SAMPLE_INTERVAL_MS)
-            {
-                return false;
-            }
-        }
+        // Sampling is controlled by the main loop.
+        // Every valid update() call is accepted as a new sample.
 
         lastSampleTime = currentMillis;
-
         hasSampled = true;
-
 
         // ----------------------------------------------------
         // STEP 3: EMA filtering
@@ -440,7 +393,6 @@ public:
         float smoothSignal = lowPassFilter(rawSignal);
 
         outSmoothSignal = smoothSignal;
-
 
         // ----------------------------------------------------
         // STEP 4: Insert sample into ring buffer
@@ -462,7 +414,6 @@ public:
             sampleCount++;
         }
 
-
         // ----------------------------------------------------
         // STEP 5: Wait for a complete window
         // ----------------------------------------------------
@@ -476,7 +427,6 @@ public:
             return false;
         }
 
-
         // ----------------------------------------------------
         // STEP 6: Calculate regression-based RoR
         // ----------------------------------------------------
@@ -488,7 +438,6 @@ public:
             return false;
         }
 
-
         // ----------------------------------------------------
         // STEP 7: Update outputs
         // ----------------------------------------------------
@@ -499,7 +448,6 @@ public:
 
         return true;
     }
-
 
     // ========================================================
     // 12. RESET
@@ -521,7 +469,6 @@ public:
 
         lastRatePerMin = 0.0f;
     }
-
 
     // ========================================================
     // 13. GETTERS

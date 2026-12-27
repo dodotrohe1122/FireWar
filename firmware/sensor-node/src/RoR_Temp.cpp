@@ -22,7 +22,7 @@ private:
     // 1. CONFIGURATION
     // --------------------------------------------------------
 
-    static constexpr float EMA_ALPHA = 0.25f;
+    static constexpr float EMA_ALPHA = 0.16f;
 
     // --------------------------------------------------------
     // 2. RING BUFFER

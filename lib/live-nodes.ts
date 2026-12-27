@@ -14,12 +14,13 @@ export interface LiveNode {
   sensors: {
     temp: number | null;
     smoke_adc: number;
-    smoke_ppm?: number | null;
+    co_adc: number;
     flame: boolean;
   };
   analytics: {
     ror: number | null;
-    fri: number | null;
+    ror_smoke: number | null;
+    ror_co: number | null;
   };
   actuators?: {
     relay?: boolean;

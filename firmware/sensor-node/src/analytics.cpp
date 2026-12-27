@@ -2,7 +2,7 @@
 #include <cmath>
 #include "config.h"
 #include "analytics.h"
-#include "rf_fire_model.h"
+#include "RandomForest_fire_model.h"
 
 #ifndef TEMP_WARNING_THRESHOLD
 #define TEMP_WARNING_THRESHOLD 40.0f
@@ -12,9 +12,6 @@
 #define TEMP_FIRE_THRESHOLD 65.0f
 #endif
 
-#ifndef CO_THRESHOLD
-#define CO_THRESHOLD 250
-#endif
 
 // Bộ đệm lưu lịch sử khí CO 3 nhịp trước đó (~5 giây) để tính tốc độ biến thiên ror_co
 // Khớp chính xác với công thức lúc huấn luyện Random Forest (diff(3) / 5.0f)
@@ -43,23 +40,9 @@ AnalyticsData analyze_data(const SensorData &sensorData, bool isTimeout)
     }
 
     // 2. Cập nhật cờ đánh giá từng cảm biến thành phần (phục vụ hiển thị chi tiết)
-    result.smokeDetected = (sensorData.mq2Value >= MQ2_THRESHOLD);
     result.flameDetected = sensorData.flameDetected;
     result.tempDetected = (sensorData.tempValue >= TEMP_WARNING_THRESHOLD);
-    result.coDetected = (sensorData.coValue >= CO_THRESHOLD);
 
-    // 3. Tính tốc độ biến thiên khí CO (ror_co) theo cửa sổ 3 mẫu (~5 giây)
-    float ror_co = 0.0f;
-    if (coHistReady)
-    {
-        ror_co = (static_cast<float>(sensorData.coValue) - coHistory[coHistIdx]) / 5.0f;
-    }
-    coHistory[coHistIdx] = static_cast<float>(sensorData.coValue);
-    coHistIdx = (coHistIdx + 1) % 3;
-    if (coHistIdx == 0)
-    {
-        coHistReady = true;
-    }
 
     // 4. Suy luận Edge AI bằng mô hình Random Forest đã nhúng trực tiếp tại Node
     // Thứ tự tham số: temp, ror_temp, smoke_adc, ror_MQ2, co, ror_co, flame
@@ -69,7 +52,7 @@ AnalyticsData analyze_data(const SensorData &sensorData, bool isTimeout)
         static_cast<float>(sensorData.mq2Value),
         sensorData.rorRate_MQ2,
         static_cast<float>(sensorData.coValue),
-        ror_co,
+        sensorData.rorRate_MQ7,
         sensorData.flameDetected ? 1.0f : 0.0f
     );
     result.aiLabel = ai_pred;

@@ -18,6 +18,6 @@
 #define MQTT_TOPIC_ALL "fire/gateway/GW_01/all"
 
 // Chu kỳ gửi dữ liệu: 5000 ms = 5 giây 
-#define MQTT_PUBLISH_INTERVAL 5000
+#define MQTT_PUBLISH_INTERVAL 2000
 
 #endif

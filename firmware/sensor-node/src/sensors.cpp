@@ -16,7 +16,7 @@ static DallasTemperature ds18b20(&oneWire);
 // =========================
 void sensors_init()
 {
-    // MQ-2 ADC
+    // BIT-RATE ADC
     analogReadResolution(10);
 
     // Flame Sensor
@@ -24,6 +24,8 @@ void sensors_init()
 
     // DS18B20
     ds18b20.begin();
+    ds18b20.setWaitForConversion(false); // KHÔNG đứng chờ 750ms
+    ds18b20.requestTemperatures();
 
     Serial.println("[SENSORS] Initialized");
 }
@@ -39,7 +41,7 @@ SensorData sensors_read()
     // READ MQ-2
     // =========================
     data.mq2Value = analogRead(MQ2_PIN);
-        // =========================
+    // =========================
     // READ MQ-7
     // =========================
     data.coValue = analogRead(MQ7_PIN);
@@ -53,14 +55,18 @@ SensorData sensors_read()
     // =========================
     // READ DS18B20
     // =========================
-    ds18b20.requestTemperatures();
+
     float temp = ds18b20.getTempCByIndex(0);
+    ds18b20.requestTemperatures();
 
     // Xử lý lỗi hở mạch hoặc thiếu trở kéo (trả về -127°C)
-    if (temp == DEVICE_DISCONNECTED_C) {
+    if (temp == DEVICE_DISCONNECTED_C)
+    {
         Serial.println("[WARNING] Khong tim thay DS18B20!");
         data.tempValue = -999.0; // Gán mã lỗi để code bên ngoài dễ nhận biết
-    } else {
+    }
+    else
+    {
         data.tempValue = temp;
     }
 

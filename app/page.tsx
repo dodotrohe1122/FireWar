@@ -41,7 +41,6 @@ type TrendPoint = {
   time: string;
   receivedAt: string;
   temperature: number | null;
-  fri: number | null;
 };
 
 const refreshInterval = 3000;
@@ -131,9 +130,6 @@ function getFreshSample(nodes: LiveNode[]): TrendPoint {
   const temperatures = nodes
     .map((node) => node.sensors.temp)
     .filter((value): value is number => value !== null && Number.isFinite(value));
-  const friValues = nodes
-    .map((node) => node.analytics.fri)
-    .filter((value): value is number => value !== null && Number.isFinite(value));
   const latestReceivedAt = nodes.reduce(
     (latest, node) => Math.max(latest, Date.parse(node.received_at)),
     0,
@@ -144,7 +140,6 @@ function getFreshSample(nodes: LiveNode[]): TrendPoint {
     time: getClockTime(receivedAt),
     receivedAt: receivedAt.toISOString(),
     temperature: temperatures.length ? Math.max(...temperatures) : null,
-    fri: friValues.length ? Math.max(...friValues) : null,
   };
 }
 
@@ -279,7 +274,6 @@ export default function DashboardPage() {
       };
       return priority[a.status] - priority[b.status];
     });
-  const hasFriData = trendData.some((point) => point.fri !== null);
 
   const stats = [
     {
@@ -454,7 +448,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                      <span>Khói ADC: {node.sensors.smoke_adc}</span>
+                      <span>MQ2: {node.sensors.smoke_adc}</span>
                       <span>
                         Lửa: {node.sensors.flame ? "Phát hiện" : "Không"}
                       </span>
