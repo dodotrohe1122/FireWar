@@ -834,49 +834,76 @@ print(
 # 14. XUẤT RANDOM FOREST SANG C++ CHO ESP32
 # ============================================================
 
+def cpp_float(value):
+    """Sinh float literal hợp lệ trong C++."""
+    value = float(value)
+
+    if not np.isfinite(value):
+        raise ValueError(f"Float không hợp lệ: {value}")
+
+    text = f"{value:.9g}"
+
+    # C++ cần phần thập phân nếu literal đang là số nguyên.
+    if "." not in text and "e" not in text.lower():
+        text += ".0"
+
+    return text + "f"
+
+
 def export_edge_rf_to_cpp(
     pipeline,
     feature_names,
     filename="../firmware/sensor-node/include/RandomForest_fire_model.h"
 ):
+    feature_names = list(feature_names)
 
     os.makedirs(
-        os.path.dirname(filename),
+        os.path.dirname(filename) or ".",
         exist_ok=True
     )
 
     imputer = pipeline.named_steps["imputer"]
-
     rf_classifier = pipeline.named_steps["classifier"]
 
     medians = imputer.statistics_
+    classes = [int(c) for c in rf_classifier.classes_]
 
-    classes = list(rf_classifier.classes_)
+    # Kiểm tra thứ tự đặc trưng
+    if len(feature_names) != len(medians):
+        raise ValueError(
+            "Số FEATURES không khớp số median của Imputer."
+        )
 
     if classes != LABEL_IDS:
-
         raise ValueError(
-            "Mô hình Train không chứa đủ 4 lớp theo đúng thứ tự. "
-            "Không thể xuất mô hình C++."
+            f"Model phải có 4 lớp theo thứ tự {LABEL_IDS}. "
+            f"Hiện tại: {classes}"
+        )
+
+    if len(feature_names) != 9:
+        raise ValueError(
+            f"PyroSense hiện yêu cầu 9 đặc trưng, "
+            f"nhưng nhận được {len(feature_names)}."
         )
 
     lines = [
-
         "#ifndef RF_FIRE_MODEL_H",
         "#define RF_FIRE_MODEL_H",
-
-        "#include <math.h>",
-
         "",
-
+        "#include <math.h>",
+        "",
         "// PyroSense Edge Random Forest",
         "// Generated from scikit-learn Pipeline",
-        "// Missing values are replaced using training medians",
-
-        ""
+        "// Feature order:"
+        "// temp, ror_temp, smoke_adc, smoke_ma5, ror_MQ2,"
+        "// co, co_ma5, ror_MQ7, flame",
+        "",
     ]
 
-    # Hàm xử lý dữ liệu thiếu
+    # --------------------------------------------------------
+    # 1. Imputer
+    # --------------------------------------------------------
+
     for i, feature in enumerate(feature_names):
 
         lines.append(
@@ -884,40 +911,44 @@ def export_edge_rf_to_cpp(
         )
 
         lines.append(
-            f"  return isfinite(x) ? x : {medians[i]:.9g}f;"
+            f"    return isfinite(x) ? x : {cpp_float(medians[i])};"
         )
 
         lines.append("}")
-
         lines.append("")
 
-    # Mỗi cây cộng xác suất tại nút lá
-    for idx, estimator in enumerate(
-        rf_classifier.estimators_
-    ):
+    # --------------------------------------------------------
+    # 2. Xuất từng cây Random Forest
+    # --------------------------------------------------------
+
+    for idx, estimator in enumerate(rf_classifier.estimators_):
 
         tree_ = estimator.tree_
 
+        tree_params = ", ".join(
+            f"float {feature}" for feature in feature_names
+        )
+
         lines.append(
             f"static inline void predict_tree_{idx}"
-            f"({', '.join('float '+f for f in feature_names)}, "
-            "float probs[4]) {"
+            f"({tree_params}, float probs[4]) {{"
         )
 
         def recurse(node, depth):
 
-            indent = "  " * depth
+            indent = "    " * depth
 
             feature_idx = tree_.feature[node]
 
+            # Nút phân nhánh
             if feature_idx != _tree.TREE_UNDEFINED:
 
                 fname = feature_names[feature_idx]
-
                 threshold = tree_.threshold[node]
 
                 lines.append(
-                    f"{indent}if ({fname} <= {threshold:.9g}f) {{"
+                    f"{indent}if ({fname} <= "
+                    f"{cpp_float(threshold)}) {{"
                 )
 
                 recurse(
@@ -938,16 +969,16 @@ def export_edge_rf_to_cpp(
                     f"{indent}}}"
                 )
 
+            # Nút lá
             else:
 
-                # Leaf distribution, not just majority class.
                 values = tree_.value[node][0]
 
                 total = float(np.sum(values))
 
                 if total <= 0:
                     raise ValueError(
-                        "Random Forest có leaf không hợp lệ."
+                        f"Tree {idx}: leaf không hợp lệ."
                     )
 
                 for class_idx, class_id in enumerate(classes):
@@ -957,19 +988,21 @@ def export_edge_rf_to_cpp(
                     )
 
                     lines.append(
-                        f"{indent}probs[{int(class_id)}] += "
-                        f"{probability:.9g}f;"
+                        f"{indent}probs[{class_id}] += "
+                        f"{cpp_float(probability)};"
                     )
 
         recurse(0, 1)
 
         lines.append("}")
-
         lines.append("")
 
-    # Hàm dự đoán tổng hợp xác suất
+    # --------------------------------------------------------
+    # 3. Hàm dự đoán tổng hợp
+    # --------------------------------------------------------
+
     params = ", ".join(
-        f"float {f}" for f in feature_names
+        f"float {feature}" for feature in feature_names
     )
 
     lines.append(
@@ -980,55 +1013,54 @@ def export_edge_rf_to_cpp(
     for feature in feature_names:
 
         lines.append(
-            f"  {feature} = impute_{feature}({feature});"
+            f"    {feature} = impute_{feature}({feature});"
         )
 
     lines.append("")
 
     lines.append(
-        "  float probs[4] = {0.0f, 0.0f, 0.0f, 0.0f};"
+        "    float probs[4] = {0.0f, 0.0f, 0.0f, 0.0f};"
     )
 
     lines.append("")
 
-    # Gọi toàn bộ cây
-    for idx in range(
-        len(rf_classifier.estimators_)
-    ):
+    # Gọi tất cả các cây
+    args = ", ".join(feature_names)
 
-        args = ", ".join(feature_names)
+    for idx in range(len(rf_classifier.estimators_)):
 
         lines.append(
-            f"  predict_tree_{idx}({args}, probs);"
+            f"    predict_tree_{idx}({args}, probs);"
         )
 
     lines.append("")
 
-    lines.append("  int best_class = 0;")
+    # Chọn lớp có tổng xác suất lớn nhất
+    lines.append("    int best_class = 0;")
+    lines.append("")
 
-    lines.append("  for (int i = 1; i < 4; i++) {")
+    lines.append("    for (int i = 1; i < 4; i++) {")
 
     lines.append(
-        "    if (probs[i] > probs[best_class]) {"
+        "        if (probs[i] > probs[best_class]) {"
     )
 
     lines.append(
-        "      best_class = i;"
+        "            best_class = i;"
     )
 
+    lines.append("        }")
     lines.append("    }")
 
-    lines.append("  }")
-
     lines.append("")
-
-    lines.append("  return best_class;")
-
+    lines.append("    return best_class;")
     lines.append("}")
-
     lines.append("")
-
     lines.append("#endif")
+
+    # --------------------------------------------------------
+    # 4. Ghi file
+    # --------------------------------------------------------
 
     with open(
         filename,
@@ -1036,21 +1068,21 @@ def export_edge_rf_to_cpp(
         encoding="utf-8"
     ) as f:
 
-        f.write(
-            "\n".join(lines)
-        )
+        f.write("\n".join(lines))
 
-    print(
-        "\n[+] C++ model exported:",
-        os.path.abspath(filename)
-    )
+    print("\n[+] C++ model exported:")
+    print(os.path.abspath(filename))
+
+    print("[+] Number of trees:", len(rf_classifier.estimators_))
+    print("[+] Number of features:", len(feature_names))
+    print("[+] Feature order:", feature_names)
+    print("[+] Classes:", classes)
 
 
 export_edge_rf_to_cpp(
     final_model,
     FEATURES
 )
-
 
 # ============================================================
 # 15. KẾT THÚC
