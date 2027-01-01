@@ -6,40 +6,10 @@
 #include <stdint.h>
 #include "config.h"
 
-// ============================================================
-// MQ-2 RATE OF RISE DETECTOR
-//
-// Architecture:
-// 1. Input Validation
-// 2. Non-blocking Sampling
-// 3. EMA Low-pass Filter
-// 4. Circular Ring Buffer
-// 5. Real Timestamp
-// 6. Linear Regression
-// 7. Signal Direction Correction
-//
-// Input:
-//   MQ-2 analog signal (ADC / Voltage / Rs / R0)
-//
-// Output:
-//   Rate of change per minute
-//
-// Examples:
-//   ADC       -> ADC counts/min
-//   Voltage   -> V/min
-//   Rs/R0     -> ratio/min
-//
-// IMPORTANT:
-// Positive RoR means the gas-responsive signal is increasing.
-// ============================================================
-
-// ============================================================
-// 1. CONFIGURATION
-// ============================================================
 
 // Window size
-#ifndef MQ7_ROR_WINDOW_SIZE
-#define MQ7_ROR_WINDOW_SIZE 6
+#ifndef MQ2_ROR_WINDOW_SIZE
+#define MQ2_ROR_WINDOW_SIZE 6
 #endif
 
 // Sampling interval: 1 second by default

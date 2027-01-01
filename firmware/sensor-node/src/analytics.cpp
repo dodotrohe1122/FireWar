@@ -175,13 +175,9 @@ AnalyticsData analyze_data(
 
         smoke_ma5,
 
-        sensorData.rorRate_MQ2,
-
         static_cast<float>(sensorData.coValue),
 
         co_ma5,
-
-        sensorData.rorRate_MQ7,
 
         sensorData.flameDetected ? 1.0f : 0.0f
 

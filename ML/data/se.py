@@ -14,6 +14,7 @@ BAUD_RATE = 115200
 
 CURRENT_LABEL = 2
 
+
 OUTPUT_FILE = (
     f"data_label_{CURRENT_LABEL}_"
     f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
@@ -21,7 +22,7 @@ OUTPUT_FILE = (
 
 HEADERS = [
     "timeline", "node_id", "temp", "smoke_adc", "co",
-    "flame", "ror_temp", "ror_MQ2", "ror_MQ7", "label"
+    "flame", "ror_temp", "label"
 ]
 
 # ==================================================
@@ -175,8 +176,6 @@ def main():
                     co,
                     int(flame_value),
                     ror_temp if ror_temp is not None else "",
-                    ror_mq2 if ror_mq2 is not None else "",
-                    ror_mq7 if ror_mq7 is not None else "",
                     CURRENT_LABEL
                 ]
 
@@ -193,8 +192,6 @@ def main():
                     f"CO={co:.0f} | "
                     f"Flame={int(flame_value)} | "
                     f"RoR_T={ror_temp} | "
-                    f"RoR_MQ2={ror_mq2} | "
-                    f"RoR_MQ7={ror_mq7} | "
                     f"Label={CURRENT_LABEL}"
                 )
 

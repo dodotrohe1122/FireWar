@@ -377,7 +377,7 @@ void loop()
     // 6. BASIC INFORMATION
     // =========================
     doc["node_id"] = NODE_ID;
-    doc["timestamp"] = 0; // Tạm thời chưa có NTP
+    doc["timestamp"] = millis(); // Tạm thời chưa có NTP
 
     // =========================
     // 7. SENSOR DATA
@@ -409,6 +409,7 @@ void loop()
     // =========================
     // Bắt buộc dùng getStatusString() để chuyển enum class sang chuỗi cho JSON
     doc["status"] = analytics.getStatusString();
+    doc["AI_label"] = analytics.aiLabel;
 
     // Nếu trạng thái là FAULT_OFFLINE, gán mã lỗi tương ứng, ngược lại bằng 0
     doc["error_code"] = (analytics.status == NodeStatus::FAULT_OFFLINE) ? 1 : 0;
